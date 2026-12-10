@@ -396,7 +396,8 @@
   // ------------------------------------------------------------ Farben
   const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   const CMAP_STOPS = {
-    "Nacht": ["#39d0ff", "#1466c7", "#0b1a3a", "#07090d", "#3a1208", "#e2531f", "#ffc36b"],
+    "Philip": ["#0b2a52", "#123c73", "#4a7ab5", "#a9c3e3", "#ffffff", "#f1d9ae", "#e0a75a", "#b8650c", "#6e3a00"],
+    "Marine": ["#ffffff", "#d6e2f1", "#8fb4e3", "#3f6fa8", "#123c73", "#0a2142"],
     "RdBu": ["#053061", "#2166ac", "#4393c3", "#92c5de", "#f7f7f7", "#f4a582", "#d6604d", "#b2182b", "#67001f"],
     "Seismic": ["#00004c", "#0000ff", "#ffffff", "#ff0000", "#800000"],
     "Coolwarm": ["#3b4cc0", "#7b9ff9", "#c0d4f5", "#dddddd", "#f2cbb7", "#ee8468", "#b40426"],
@@ -408,7 +409,7 @@
     "Grau": ["#000000", "#ffffff"],
   };
   function makeLut(name, n = 512) {
-    const stops = (CMAP_STOPS[name] || CMAP_STOPS.Nacht).map(hex);
+    const stops = (CMAP_STOPS[name] || CMAP_STOPS.Philip).map(hex);
     const lut = new Uint8ClampedArray(n * 3);
     for (let k = 0; k < n; k++) {
       const x = k / (n - 1) * (stops.length - 1), a = Math.min(Math.floor(x), stops.length - 2), f = x - a;

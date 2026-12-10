@@ -54,9 +54,9 @@
   if (mBtn) mBtn.addEventListener("click", () => setMotion(!motion));
   setMotion(motion);
 
-  // Divergierende "Nacht"-Farben mit Wurzel-Kompression: schwache Felder
-  // bleiben sichtbar, Nullfeld = Hintergrund.
-  const LUT = F.makeLut("Nacht", 1024), LUT_ABS = F.makeLut("Inferno", 1024);
+  // Divergierende "Philip"-Farben: Nullfeld = Weiß (Seitenhintergrund),
+  // positive Werte Ocker, negative Dunkelblau.
+  const LUT = F.makeLut("Philip", 1024), LUT_ABS = F.makeLut("Marine", 1024);
   /* Flackerschutz: Die Skala folgt dem Spitzenwert nur sehr traege (kein
      Helligkeitspumpen), und mit abs=true wird |Ez| gezeigt - dann gibt es
      keinen Rot/Blau-Wechsel pro Schwingung. */
@@ -74,7 +74,7 @@
       const row = (ny - 1 - j) * nx;
       for (let i = 0; i < nx; i++) {
         const k = i * ny + j, p = (row + i) * 4;
-        if (pec[k]) { px[p] = 44; px[p + 1] = 50; px[p + 2] = 62; px[p + 3] = 255; continue; }
+        if (pec[k]) { px[p] = 83; px[p + 1] = 91; px[p + 2] = 102; px[p + 3] = 255; continue; }
         let v = Ez[k] * inv * gain; v = v > 1 ? 1 : v < -1 ? -1 : v;
         const l = abs ? ((Math.abs(v) * 0.85 * n) | 0) * 3 : (((v + 1) * 0.5 * n) | 0) * 3;
         px[p] = lut[l]; px[p + 1] = lut[l + 1]; px[p + 2] = lut[l + 2]; px[p + 3] = 255;
@@ -148,19 +148,19 @@
       // Medium 2
       const g = c.createLinearGradient(xi, 0, x1, 0);
       const a = Math.min(0.05 + (p.er - 1) * 0.025, 0.22);
-      g.addColorStop(0, `rgba(51,217,178,${a})`); g.addColorStop(1, `rgba(51,217,178,${a * 0.5})`);
+      g.addColorStop(0, `rgba(18,60,115,${a})`); g.addColorStop(1, `rgba(18,60,115,${a * 0.5})`);
       c.fillStyle = g; c.fillRect(xi, 16, x1 - xi + 30, H - 32);
-      c.strokeStyle = "rgba(51,217,178,.5)"; c.setLineDash([6, 6]); c.lineWidth = 1.5;
+      c.strokeStyle = "rgba(18,60,115,.5)"; c.setLineDash([6, 6]); c.lineWidth = 1.5;
       c.beginPath(); c.moveTo(xi, 16); c.lineTo(xi, H - 16); c.stroke(); c.setLineDash([]);
-      c.font = "500 19px JetBrains Mono"; c.fillStyle = "#8d97a9";
+      c.font = "500 19px IBM Plex Mono"; c.fillStyle = "#535b66";
       c.fillText("Luft · n₁ = 1", x0, 44);
-      c.fillStyle = "#33d9b2"; c.fillText(`εr = ${fmt(p.er)} · n₂ = ${fmt(p.n, 2)}`, xi + 16, 44);
+      c.fillStyle = "#123c73"; c.fillText(`εr = ${fmt(p.er)} · n₂ = ${fmt(p.n, 2)}`, xi + 16, 44);
       // Achsen
-      c.strokeStyle = "rgba(255,255,255,.25)"; c.lineWidth = 1.2;
+      c.strokeStyle = "rgba(20,25,31,.45)"; c.lineWidth = 1.2;
       c.beginPath(); c.moveTo(x0 - 20, ya); c.lineTo(x1 + 20, ya); c.stroke();
       c.beginPath(); c.moveTo(x0, ya); c.lineTo(x0, ya - amp * 2.3); c.stroke();
       c.beginPath(); c.moveTo(x0, ya); c.lineTo(x0 + amp * 2.3 * skew.x, ya + amp * 2.3 * skew.y); c.stroke();
-      c.fillStyle = "#5d6679"; c.font = "500 17px JetBrains Mono";
+      c.fillStyle = "#535b66"; c.font = "500 17px IBM Plex Mono";
       c.fillText("x", x1 + 24, ya + 6); c.fillText("E", x0 - 6, ya - amp * 2.3 - 10);
       c.fillText("H", x0 + amp * 2.3 * skew.x + 6, ya + amp * 2.3 * skew.y + 14);
 
@@ -171,19 +171,19 @@
       const sep = cs.checked;
       if (ch.checked) {
         if (sep) {
-          curve(inc, "#39c2ff", true, 1.6, 0.45, false); curve(x => -ref(x), "#39c2ff", true, 1.6, 0.45, false);
-          curve(x => n * tr(x), "#39c2ff", true, 1.6, 0.45, false);
-        } else curve(x => inc(x) - ref(x) + n * tr(x), "#39c2ff", true, 2.2, 0.85);
+          curve(inc, "#123c73", true, 1.6, 0.45, false); curve(x => -ref(x), "#123c73", true, 1.6, 0.45, false);
+          curve(x => n * tr(x), "#123c73", true, 1.6, 0.45, false);
+        } else curve(x => inc(x) - ref(x) + n * tr(x), "#123c73", true, 2.2, 0.85);
       }
       if (ce.checked) {
         if (sep) {
-          curve(inc, "#ff7a3d", false, 2, 0.9, false); curve(ref, "#ffc36b", false, 2, 0.9, false); curve(tr, "#ff7a3d", false, 2, 0.9, false);
-          c.font = "500 16px JetBrains Mono"; c.fillStyle = "#ffc36b"; c.fillText("reflektiert", x0 + 8, H - 30);
-          c.fillStyle = "#ff7a3d"; c.fillText("einfallend", x0 + 150, H - 30); c.fillText("transmittiert", xi + 16, H - 30);
-        } else curve(x => inc(x) + ref(x) + tr(x), "#ff7a3d", false, 2.6, 1);
+          curve(inc, "#c27c22", false, 2, 0.9, false); curve(ref, "#8a919b", false, 2, 0.9, false); curve(tr, "#c27c22", false, 2, 0.9, false);
+          c.font = "500 16px IBM Plex Mono"; c.fillStyle = "#535b66"; c.fillText("reflektiert", x0 + 8, H - 30);
+          c.fillStyle = "#8a5300"; c.fillText("einfallend", x0 + 150, H - 30); c.fillText("transmittiert", xi + 16, H - 30);
+        } else curve(x => inc(x) + ref(x) + tr(x), "#c27c22", false, 2.6, 1);
       }
       // Ausbreitungsrichtung
-      c.fillStyle = "rgba(255,255,255,.35)"; c.font = "500 16px JetBrains Mono";
+      c.fillStyle = "rgba(20,25,31,.5)"; c.font = "500 16px IBM Plex Mono";
       c.fillText("→ Ausbreitung", x0, H - 60);
     }
     loop(cv, () => {
@@ -205,9 +205,9 @@
 
     // Zellen
     for (let i = 0; i < I; i++) for (let j = 0; j < J; j++)
-      mk("rect", { x: X(i), y: Y(j + 1), width: s, height: s, fill: "none", stroke: "rgba(255,255,255,.07)" });
-    mk("text", { x: X(I) + 14, y: Y(0) + 5, fill: "#5d6679", "font-family": "JetBrains Mono", "font-size": 13 }).textContent = "x";
-    mk("text", { x: X(0) - 5, y: Y(J) - 16, fill: "#5d6679", "font-family": "JetBrains Mono", "font-size": 13 }).textContent = "y";
+      mk("rect", { x: X(i), y: Y(j + 1), width: s, height: s, fill: "none", stroke: "rgba(20,25,31,.12)" });
+    mk("text", { x: X(I) + 14, y: Y(0) + 5, fill: "#535b66", "font-family": "IBM Plex Mono", "font-size": 13 }).textContent = "x";
+    mk("text", { x: X(0) - 5, y: Y(J) - 16, fill: "#535b66", "font-family": "IBM Plex Mono", "font-size": 13 }).textContent = "y";
 
     const arrow = (g, dir, col) => {
       const L = 17;
@@ -218,7 +218,7 @@
     const add = (type, i, j) => {
       const outer = mk("g", { class: "node", transform: `translate(${X(i)} ${Y(j)})`, tabindex: 0 });
       const g = mk("g", { class: "node-in" }, outer);
-      const col = type === "ez" ? "#ff7a3d" : type === "hx" ? "#39c2ff" : "#a58bff";
+      const col = type === "ez" ? "#c27c22" : type === "hx" ? "#123c73" : "#5b8cc4";
       g.style.color = col;
       if (type === "ez") { mk("circle", { r: 7.5, fill: col }, g); mk("circle", { r: 18, fill: "transparent" }, g); }
       else arrow(g, type === "hx" ? "x" : "y", col);
@@ -236,9 +236,9 @@
     const find = (t, i, j) => nodes.find(n => n.type === t && n.i === i && n.j === j);
     const eqEl = $("#yee-eq"), titleEl = $("#yee-title"), txtEl = $("#yee-text");
     const TEX = {
-      ez: String.raw`E_z\big|^{n+1}_{i,j} = C_a E_z\big|^{n}_{i,j} + C_b\Big[\big({\color{#a58bff}H_y|_{i+\frac12,j}} - {\color{#a58bff}H_y|_{i-\frac12,j}}\big) - \big({\color{#39c2ff}H_x|_{i,j+\frac12}} - {\color{#39c2ff}H_x|_{i,j-\frac12}}\big)\Big]^{n+\frac12}`,
-      hx: String.raw`H_x\big|^{n+\frac12}_{i,j+\frac12} = H_x\big|^{n-\frac12}_{i,j+\frac12} - \frac{\Delta t}{\mu\Delta}\Big({\color{#ff7a3d}E_z|^{n}_{i,j+1}} - {\color{#ff7a3d}E_z|^{n}_{i,j}}\Big)`,
-      hy: String.raw`H_y\big|^{n+\frac12}_{i+\frac12,j} = H_y\big|^{n-\frac12}_{i+\frac12,j} + \frac{\Delta t}{\mu\Delta}\Big({\color{#ff7a3d}E_z|^{n}_{i+1,j}} - {\color{#ff7a3d}E_z|^{n}_{i,j}}\Big)`,
+      ez: String.raw`E_z\big|^{n+1}_{i,j} = C_a E_z\big|^{n}_{i,j} + C_b\Big[\big({\color{#3f6fa8}H_y|_{i+\frac12,j}} - {\color{#3f6fa8}H_y|_{i-\frac12,j}}\big) - \big({\color{#123c73}H_x|_{i,j+\frac12}} - {\color{#123c73}H_x|_{i,j-\frac12}}\big)\Big]^{n+\frac12}`,
+      hx: String.raw`H_x\big|^{n+\frac12}_{i,j+\frac12} = H_x\big|^{n-\frac12}_{i,j+\frac12} - \frac{\Delta t}{\mu\Delta}\Big({\color{#c27c22}E_z|^{n}_{i,j+1}} - {\color{#c27c22}E_z|^{n}_{i,j}}\Big)`,
+      hy: String.raw`H_y\big|^{n+\frac12}_{i+\frac12,j} = H_y\big|^{n-\frac12}_{i+\frac12,j} + \frac{\Delta t}{\mu\Delta}\Big({\color{#c27c22}E_z|^{n}_{i+1,j}} - {\color{#c27c22}E_z|^{n}_{i,j}}\Big)`,
     };
     const TXT = {
       ez: "Die Rotation von H um diesen Punkt: zwei H_y-Werte links und rechts, zwei H_x-Werte darunter und darüber. Sie bilden einen kleinen Umlauf um die Zelle.",
@@ -272,23 +272,23 @@
     const NS = "http://www.w3.org/2000/svg";
     const mk = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
     const N = 5, x0 = 70, dx = 100, yE = 60, yH = 140;
-    mk("text", { x: 18, y: yE + 5, fill: "#ff7a3d", "font-family": "JetBrains Mono", "font-size": 15 }).textContent = "E";
-    mk("text", { x: 18, y: yH + 5, fill: "#a58bff", "font-family": "JetBrains Mono", "font-size": 15 }).textContent = "H";
-    mk("line", { x1: 50, x2: 545, y1: yE, y2: yE, stroke: "rgba(255,255,255,.1)" });
-    mk("line", { x1: 50, x2: 545, y1: yH, y2: yH, stroke: "rgba(255,255,255,.1)" });
-    mk("defs", {}).innerHTML = `<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e9edf4"/></marker>`;
+    mk("text", { x: 18, y: yE + 5, fill: "#c27c22", "font-family": "IBM Plex Mono", "font-size": 15 }).textContent = "E";
+    mk("text", { x: 18, y: yH + 5, fill: "#5b8cc4", "font-family": "IBM Plex Mono", "font-size": 15 }).textContent = "H";
+    mk("line", { x1: 50, x2: 545, y1: yE, y2: yE, stroke: "rgba(20,25,31,.16)" });
+    mk("line", { x1: 50, x2: 545, y1: yH, y2: yH, stroke: "rgba(20,25,31,.16)" });
+    mk("defs", {}).innerHTML = `<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#14191f"/></marker>`;
     const steps = [];
     for (let n = 0; n < N; n++) {
       const xe = x0 + n * dx, xh = xe + dx / 2;
-      const e = mk("circle", { cx: xe, cy: yE, r: 7, fill: "#1a202b", stroke: "#ff7a3d", "stroke-width": 2, class: "t-node" });
-      mk("text", { x: xe, y: yE - 18, fill: "#5d6679", "text-anchor": "middle", "font-family": "JetBrains Mono", "font-size": 11.5 }).textContent = n === 0 ? "n" : `n+${n}`;
-      steps.push({ el: e, col: "#ff7a3d", label: n === 0 ? "E bei n" : `E bei n+${n}` });
+      const e = mk("circle", { cx: xe, cy: yE, r: 7, fill: "#ffffff", stroke: "#c27c22", "stroke-width": 2, class: "t-node" });
+      mk("text", { x: xe, y: yE - 18, fill: "#535b66", "text-anchor": "middle", "font-family": "IBM Plex Mono", "font-size": 11.5 }).textContent = n === 0 ? "n" : `n+${n}`;
+      steps.push({ el: e, col: "#c27c22", label: n === 0 ? "E bei n" : `E bei n+${n}` });
       if (n < N - 1) {
-        const a1 = mk("line", { x1: xe + 6, y1: yE + 7, x2: xh - 6, y2: yH - 9, stroke: "#e9edf4", "stroke-width": 1.5, "marker-end": "url(#ah)", class: "t-arrow" });
-        const h = mk("circle", { cx: xh, cy: yH, r: 7, fill: "#1a202b", stroke: "#a58bff", "stroke-width": 2, class: "t-node" });
-        mk("text", { x: xh, y: yH + 28, fill: "#5d6679", "text-anchor": "middle", "font-family": "JetBrains Mono", "font-size": 11.5 }).textContent = n === 0 ? "n+½" : `n+${n}½`;
-        const a2 = mk("line", { x1: xh + 6, y1: yH - 7, x2: xe + dx - 6, y2: yE + 9, stroke: "#e9edf4", "stroke-width": 1.5, "marker-end": "url(#ah)", class: "t-arrow" });
-        steps.push({ el: h, col: "#a58bff", arrow: a1, label: n === 0 ? "H bei n+½" : `H bei n+${n}½` });
+        const a1 = mk("line", { x1: xe + 6, y1: yE + 7, x2: xh - 6, y2: yH - 9, stroke: "#14191f", "stroke-width": 1.5, "marker-end": "url(#ah)", class: "t-arrow" });
+        const h = mk("circle", { cx: xh, cy: yH, r: 7, fill: "#ffffff", stroke: "#5b8cc4", "stroke-width": 2, class: "t-node" });
+        mk("text", { x: xh, y: yH + 28, fill: "#535b66", "text-anchor": "middle", "font-family": "IBM Plex Mono", "font-size": 11.5 }).textContent = n === 0 ? "n+½" : `n+${n}½`;
+        const a2 = mk("line", { x1: xh + 6, y1: yH - 7, x2: xe + dx - 6, y2: yE + 9, stroke: "#14191f", "stroke-width": 1.5, "marker-end": "url(#ah)", class: "t-arrow" });
+        steps.push({ el: h, col: "#5b8cc4", arrow: a1, label: n === 0 ? "H bei n+½" : `H bei n+${n}½` });
         h._next = a2;
       }
     }
@@ -298,7 +298,7 @@
     let k = 0;
     function show() {
       steps.forEach((s, m) => {
-        s.el.setAttribute("fill", m <= k ? s.col : "#1a202b");
+        s.el.setAttribute("fill", m <= k ? s.col : "#ffffff");
         s.el.setAttribute("r", m === k ? 9.5 : 7);
         if (s.arrow) s.arrow.classList.toggle("on", m <= k && m > k - 2);
       });
@@ -343,16 +343,16 @@
       const lg = E.map(v => Math.log10(Math.max(v, 1e-40)));
       const ref = Math.max(...lg.slice(0, Math.min(lg.length, 200)));
       const lo = ref - 2, hi = Math.max(ref + 2, ...lg);
-      ectx.strokeStyle = "rgba(255,255,255,.08)"; ectx.lineWidth = 1;
+      ectx.strokeStyle = "rgba(20,25,31,.14)"; ectx.lineWidth = 1;
       for (let d = Math.ceil(lo); d <= hi; d += Math.max(1, Math.round((hi - lo) / 5))) {
         const y = h - 16 - (d - lo) / (hi - lo) * (h - 30); ectx.beginPath(); ectx.moveTo(0, y); ectx.lineTo(w, y); ectx.stroke();
       }
       const bad = S > 1 && lg[lg.length - 1] > ref + 0.5;
-      ectx.strokeStyle = bad ? "#ff5d6c" : "#4cd38f"; ectx.lineWidth = 3; ectx.beginPath();
+      ectx.strokeStyle = bad ? "#a8302a" : "#2c6b3f"; ectx.lineWidth = 3; ectx.beginPath();
       const N = 900;  // Schritte je Durchlauf
       lg.forEach((v, m) => { const x = m / N * w, y = h - 16 - (Math.min(v, hi) - lo) / (hi - lo) * (h - 30); m ? ectx.lineTo(x, y) : ectx.moveTo(x, y); });
       ectx.stroke();
-      ectx.fillStyle = "#8d97a9"; ectx.font = "500 22px JetBrains Mono"; ectx.fillText("log W(t)", 14, 30);
+      ectx.fillStyle = "#535b66"; ectx.font = "500 22px IBM Plex Mono"; ectx.fillText("log W(t)", 14, 30);
     }
 
     loop(cv, () => {
@@ -404,27 +404,25 @@
       // Ringe
       ctx.lineWidth = 1.5;
       [0.98, 0.99, 1].forEach(v => {
-        ctx.strokeStyle = v === 1 ? "rgba(255,255,255,.35)" : "rgba(255,255,255,.08)";
+        ctx.strokeStyle = v === 1 ? "rgba(20,25,31,.5)" : "rgba(20,25,31,.14)";
         ctx.setLineDash(v === 1 ? [8, 8] : []);
         ctx.beginPath(); ctx.arc(cx, cy, rad(v), 0, 2 * Math.PI); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = "#5d6679"; ctx.font = "500 20px JetBrains Mono";
+        ctx.fillStyle = "#535b66"; ctx.font = "500 20px IBM Plex Mono";
         ctx.fillText(v === 1 ? "c" : fmt(v), cx + rad(v) * 0.707 + 6, cy - rad(v) * 0.707 - 6);
       });
       for (let a = 0; a < 360; a += 45) {
-        ctx.strokeStyle = "rgba(255,255,255,.06)"; ctx.beginPath(); ctx.moveTo(cx, cy);
+        ctx.strokeStyle = "rgba(20,25,31,.1)"; ctx.beginPath(); ctx.moveTo(cx, cy);
         ctx.lineTo(cx + R * 1.15 * Math.cos(a * Math.PI / 180), cy - R * 1.15 * Math.sin(a * Math.PI / 180)); ctx.stroke();
-        ctx.fillStyle = "#5d6679"; ctx.font = "500 19px JetBrains Mono"; ctx.textAlign = "center";
+        ctx.fillStyle = "#535b66"; ctx.font = "500 19px IBM Plex Mono"; ctx.textAlign = "center";
         ctx.fillText(a + "°", cx + R * 1.25 * Math.cos(a * Math.PI / 180), cy - R * 1.25 * Math.sin(a * Math.PI / 180) + 6);
         ctx.textAlign = "left";
       }
       // Kurve
-      const grad = ctx.createLinearGradient(0, 0, W, W);
-      grad.addColorStop(0, "#39c2ff"); grad.addColorStop(1, "#ff7a3d");
-      ctx.strokeStyle = grad; ctx.lineWidth = 4; ctx.shadowColor = "rgba(255,122,61,.5)"; ctx.shadowBlur = 18;
+            ctx.strokeStyle = "#123c73"; ctx.lineWidth = 3;
       ctx.beginPath();
       pts.forEach((v, d) => { const r = Math.max(rad(v), 4), a = d * Math.PI / 180; const x = cx + r * Math.cos(a), y = cy - r * Math.sin(a); d ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-      ctx.closePath(); ctx.stroke(); ctx.shadowBlur = 0;
+      ctx.closePath(); ctx.stroke();
       const v0 = pts[0], v45 = pts[45];
       $("#disp-v0").textContent = v0.toFixed(5).replace(".", ",");
       $("#disp-v45").textContent = v45.toFixed(5).replace(".", ",");
@@ -458,7 +456,7 @@
         blit(cv, off.c);
         if (npml) {
           const c = cv.getContext("2d"), p = npml / n * cv.width;
-          c.strokeStyle = "rgba(255,255,255,.18)"; c.setLineDash([6, 6]); c.lineWidth = 1.5;
+          c.strokeStyle = "rgba(20,25,31,.4)"; c.setLineDash([6, 6]); c.lineWidth = 1.5;
           c.strokeRect(p, p, cv.width - 2 * p, cv.height - 2 * p); c.setLineDash([]);
         }
       });

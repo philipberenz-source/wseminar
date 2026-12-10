@@ -11,7 +11,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const EPS0 = F.EPS0, C0 = F.C0;
-  const PROBE_COLORS = ["#39c2ff", "#ff7a3d", "#4cd38f", "#e5c07b", "#a58bff", "#ff6fae", "#9be7ff", "#ffd0a8"];
+  const PROBE_COLORS = ["#123c73", "#c27c22", "#5b8cc4", "#535b66", "#8a5300", "#2c6b3f", "#a8302a", "#868e99"];
   const DPR = () => Math.min(devicePixelRatio || 1, 2);
   const de = (x, n = 2) => (+x).toLocaleString("de-DE", { maximumFractionDigits: n });
 
@@ -22,7 +22,7 @@
     running: false, pending: false, ready: false, autoplay: true,
     probes: [], energy: { t: [], w: [] }, spectra: [], schirmProf: null, nMittel: 0,
     tool: "info", spf: 4, peak: 0,
-    view: { mode: "Ez", cmap: "Nacht", scale: "auto", vmax: 1, pml: true, mat: true, marks: true, schirm: true, smooth: true, antiflicker: true },
+    view: { mode: "Ez", cmap: "Philip", scale: "auto", vmax: 1, pml: true, mat: true, marks: true, schirm: true, smooth: true, antiflicker: true },
     material: { art: "dielektrikum", eps_r: 2.25, sigma: 0 },
     open: { quellen: new Set([0]), objekte: new Set(), sonden: new Set() },
     rate: 0, pyMs: 0, lastFrame: 0, drag: null, hover: null,
@@ -32,7 +32,7 @@
   // wuerde sonst ein leeres Feld zeichnen.
   const MODUS_WERTE = ["Ez", "|Ez|", "Ez in dB", "Intensität", "Intensität in dB", "el. Energiedichte"];
   if (!MODUS_WERTE.includes(S.view.mode)) S.view.mode = "Ez";
-  if (!F.CMAP_STOPS[S.view.cmap]) S.view.cmap = "Nacht";
+  if (!F.CMAP_STOPS[S.view.cmap]) S.view.cmap = "Philip";
   const saveView = () => { try { localStorage.setItem("fdtd-studio-view", JSON.stringify(S.view)); } catch (e) { /* egal */ } };
 
   // ------------------------------------------------------------ Worker
@@ -239,7 +239,7 @@
     const karten = F.karten(S.scene);          // fuer Verlustmaske (sigma)
     for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
       const k = i * ny + j, p = ((ny - 1 - j) * nx + i) * 4;
-      if (S.pec[k]) { px[p] = 46; px[p + 1] = 52; px[p + 2] = 64; px[p + 3] = 255; }
+      if (S.pec[k]) { px[p] = 83; px[p + 1] = 91; px[p + 2] = 102; px[p + 3] = 255; }
       else if (karten.sig[k] > 0) { px[p] = 242; px[p + 1] = 166; px[p + 2] = 64; px[p + 3] = 80; }
       else if (S.eps[k] > 1 + 1e-9) { const s = (S.eps[k] - 1) / Math.max(emax - 1, 1e-9); px[p] = 51; px[p + 1] = 217; px[p + 2] = 178; px[p + 3] = Math.round(255 * (0.1 + 0.22 * s)); }
     }
@@ -256,18 +256,18 @@
     if (S.view.mat && matLayer) { c.imageSmoothingEnabled = false; c.drawImage(matLayer, 0, 0, W, H); }
     const np = S.scene.npml;
     if (S.view.pml && np > 0) {
-      c.fillStyle = "rgba(160,175,200,.07)";
+      c.fillStyle = "rgba(83,91,102,.08)";
       c.fillRect(0, 0, W, np * sy); c.fillRect(0, H - np * sy, W, np * sy);
       c.fillRect(0, np * sy, np * sx, H - 2 * np * sy); c.fillRect(W - np * sx, np * sy, np * sx, H - 2 * np * sy);
-      c.setLineDash([5 * d, 5 * d]); c.strokeStyle = "rgba(255,255,255,.22)"; c.lineWidth = d;
+      c.setLineDash([5 * d, 5 * d]); c.strokeStyle = "rgba(20,25,31,.4)"; c.lineWidth = d;
       c.strokeRect(np * sx, np * sy, W - 2 * np * sx, H - 2 * np * sy); c.setLineDash([]);
-      c.fillStyle = "rgba(255,255,255,.35)"; c.font = `500 ${10 * d}px JetBrains Mono`; c.fillText("PML", np * sx + 5 * d, np * sy + 14 * d);
+      c.fillStyle = "rgba(20,25,31,.6)"; c.font = `500 ${10 * d}px IBM Plex Mono`; c.fillText("PML", np * sx + 5 * d, np * sy + 14 * d);
     }
     if (S.view.schirm) {
       const x = (schirmI() + 0.5) * sx;
-      c.strokeStyle = "rgba(255,209,102,.7)"; c.lineWidth = 1.2 * d; c.setLineDash([4 * d, 4 * d]);
+      c.strokeStyle = "rgba(194,124,34,.7)"; c.lineWidth = 1.2 * d; c.setLineDash([4 * d, 4 * d]);
       c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); c.setLineDash([]);
-      c.fillStyle = "rgba(255,209,102,.85)"; c.font = `500 ${10 * d}px JetBrains Mono`;
+      c.fillStyle = "rgba(194,124,34,.85)"; c.font = `500 ${10 * d}px IBM Plex Mono`;
       c.textAlign = "right"; c.fillText("Schirm", x - 4 * d, H - 6 * d); c.textAlign = "left";
     }
     if (S.view.marks) {
@@ -276,7 +276,7 @@
       S.scene.objekte.forEach(o => {
         if (!o.aktiv) return;
         const [i0, j0, i1, j1] = F.objBox(o, S.info.nx, S.info.ny);
-        c.strokeStyle = o.art === "pec" ? "rgba(200,210,230,.55)" : "rgba(51,217,178,.6)";
+        c.strokeStyle = o.art === "pec" ? "rgba(83,91,102,.55)" : "rgba(18,60,115,.6)";
         shape(c, o.form, i0 * sx, H - j1 * sy, (i1 - i0) * sx, (j1 - j0) * sy); c.stroke();
       });
       // Quellen
@@ -284,15 +284,15 @@
         if (!q.aktiv) return;
         if (q.typ === "ebene") {
           const x = (q.i + 0.5) * sx;
-          c.strokeStyle = "rgba(255,195,107,.75)"; c.lineWidth = 2 * d; c.setLineDash([7 * d, 5 * d]);
+          c.strokeStyle = "rgba(194,124,34,.75)"; c.lineWidth = 2 * d; c.setLineDash([7 * d, 5 * d]);
           c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); c.setLineDash([]);
           const th = q.theta * Math.PI / 180, L = 34 * d, y = H / 2;
           c.beginPath(); c.moveTo(x, y); c.lineTo(x + L * Math.cos(th), y - L * Math.sin(th)); c.stroke();
-          c.beginPath(); c.arc(x + L * Math.cos(th), y - L * Math.sin(th), 3.5 * d, 0, 7); c.fillStyle = "#ffc36b"; c.fill();
+          c.beginPath(); c.arc(x + L * Math.cos(th), y - L * Math.sin(th), 3.5 * d, 0, 7); c.fillStyle = "#c27c22"; c.fill();
         } else {
           const [x, y] = cellToPx(q.i, q.j);
-          c.beginPath(); c.arc(x, y, 5 * d, 0, 7); c.fillStyle = "#ffc36b"; c.fill();
-          c.beginPath(); c.arc(x, y, 10 * d, 0, 7); c.strokeStyle = "rgba(255,195,107,.5)"; c.lineWidth = 1.5 * d; c.stroke();
+          c.beginPath(); c.arc(x, y, 5 * d, 0, 7); c.fillStyle = "#c27c22"; c.fill();
+          c.beginPath(); c.arc(x, y, 10 * d, 0, 7); c.strokeStyle = "rgba(194,124,34,.5)"; c.lineWidth = 1.5 * d; c.stroke();
         }
       });
       // Sonden
@@ -300,21 +300,21 @@
         const [x, y] = cellToPx(s.i, s.j), col = PROBE_COLORS[k % PROBE_COLORS.length];
         c.beginPath(); c.arc(x, y, 7 * d, 0, 7); c.strokeStyle = col; c.lineWidth = 2 * d; c.stroke();
         c.beginPath(); c.arc(x, y, 1.8 * d, 0, 7); c.fillStyle = col; c.fill();
-        c.font = `600 ${11 * d}px JetBrains Mono`; c.fillStyle = col; c.fillText(String(k + 1), x + 9 * d, y - 7 * d);
+        c.font = `600 ${11 * d}px IBM Plex Mono`; c.fillStyle = col; c.fillText(String(k + 1), x + 9 * d, y - 7 * d);
       });
     }
     // Zeichnen
     if (S.drag && (S.tool === "rechteck" || S.tool === "ellipse")) {
       const { a, b } = S.drag, i0 = Math.min(a.i, b.i), i1 = Math.max(a.i, b.i) + 1, j0 = Math.min(a.j, b.j), j1 = Math.max(a.j, b.j) + 1;
-      c.fillStyle = S.material.art === "pec" ? "rgba(200,210,230,.25)" : "rgba(51,217,178,.2)";
-      c.strokeStyle = "#fff"; c.lineWidth = 1.5 * d; c.setLineDash([5 * d, 4 * d]);
+      c.fillStyle = S.material.art === "pec" ? "rgba(83,91,102,.25)" : "rgba(18,60,115,.2)";
+      c.strokeStyle = "#123c73"; c.lineWidth = 1.5 * d; c.setLineDash([5 * d, 4 * d]);
       shape(c, S.tool, i0 * sx, H - j1 * sy, (i1 - i0) * sx, (j1 - j0) * sy); c.fill(); c.stroke(); c.setLineDash([]);
-      c.font = `500 ${11 * d}px JetBrains Mono`; c.fillStyle = "#fff";
+      c.font = `500 ${11 * d}px IBM Plex Mono`; c.fillStyle = "#14191f";
       c.fillText(`${i1 - i0} × ${j1 - j0} Zellen`, i1 * sx + 6 * d, H - j1 * sy + 12 * d);
     }
     if (S.hover && S.tool !== "info") {
       const [x, y] = cellToPx(S.hover.i, S.hover.j);
-      c.strokeStyle = "rgba(255,255,255,.5)"; c.lineWidth = d;
+      c.strokeStyle = "rgba(20,25,31,.7)"; c.lineWidth = d;
       c.beginPath(); c.moveTo(x - 8 * d, y); c.lineTo(x + 8 * d, y); c.moveTo(x, y - 8 * d); c.lineTo(x, y + 8 * d); c.stroke();
     }
   }
@@ -398,15 +398,15 @@
     let x0 = o.xmin, x1 = o.xmax, y0 = o.ymin, y1 = o.ymax;
     if (x0 === undefined) { x0 = Infinity; x1 = -Infinity; series.forEach(s => { if (s.x.length) { x0 = Math.min(x0, s.x[0]); x1 = Math.max(x1, s.x[s.x.length - 1]); } }); }
     if (y0 === undefined) { y0 = Infinity; y1 = -Infinity; series.forEach(s => { for (const v of s.y) if (isFinite(v)) { if (v < y0) y0 = v; if (v > y1) y1 = v; } }); const pad = (y1 - y0) * 0.08 || Math.abs(y1) * 0.1 || 1; y0 -= pad; y1 += pad; if (o.zero) y0 = Math.min(y0, 0); }
-    if (!isFinite(x0) || x1 <= x0) { c.fillStyle = "#5d6679"; c.font = "500 11px JetBrains Mono"; c.textAlign = "center"; c.fillText(o.empty || "keine Daten", w / 2, h / 2); c.textAlign = "left"; return; }
+    if (!isFinite(x0) || x1 <= x0) { c.fillStyle = "#535b66"; c.font = "500 11px IBM Plex Mono"; c.textAlign = "center"; c.fillText(o.empty || "keine Daten", w / 2, h / 2); c.textAlign = "left"; return; }
     const X = v => L + (v - x0) / (x1 - x0) * pw, Y = v => T + (1 - (v - y0) / (y1 - y0)) * ph;
-    c.font = "500 10px JetBrains Mono"; c.lineWidth = 1;
-    nice(y0, y1).forEach(v => { c.strokeStyle = "rgba(255,255,255,.06)"; c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(w - R, Y(v)); c.stroke(); c.fillStyle = "#5d6679"; c.textAlign = "right"; c.fillText(o.yfmt ? o.yfmt(v) : tickFmt(v), L - 6, Y(v) + 3); });
-    nice(x0, x1, 5).forEach(v => { c.strokeStyle = "rgba(255,255,255,.04)"; c.beginPath(); c.moveTo(X(v), T); c.lineTo(X(v), T + ph); c.stroke(); c.fillStyle = "#5d6679"; c.textAlign = "center"; c.fillText(tickFmt(v), X(v), h - 7); });
-    c.textAlign = "right"; c.fillStyle = "#8d97a9"; c.fillText(o.xlabel || "", w - R, h - 7 - 11); c.textAlign = "left";
+    c.font = "500 10px IBM Plex Mono"; c.lineWidth = 1;
+    nice(y0, y1).forEach(v => { c.strokeStyle = "rgba(20,25,31,.12)"; c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(w - R, Y(v)); c.stroke(); c.fillStyle = "#535b66"; c.textAlign = "right"; c.fillText(o.yfmt ? o.yfmt(v) : tickFmt(v), L - 6, Y(v) + 3); });
+    nice(x0, x1, 5).forEach(v => { c.strokeStyle = "rgba(20,25,31,.08)"; c.beginPath(); c.moveTo(X(v), T); c.lineTo(X(v), T + ph); c.stroke(); c.fillStyle = "#535b66"; c.textAlign = "center"; c.fillText(tickFmt(v), X(v), h - 7); });
+    c.textAlign = "right"; c.fillStyle = "#535b66"; c.fillText(o.xlabel || "", w - R, h - 7 - 11); c.textAlign = "left";
     (o.marks || []).forEach((m, q) => {
-      c.strokeStyle = "rgba(255,195,107,.5)"; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(X(m), T); c.lineTo(X(m), T + ph); c.stroke(); c.setLineDash([]);
-      if (o.markLabels) { c.fillStyle = "#8d97a9"; c.textAlign = "left"; c.fillText(o.markLabels[q], X(m) + 3, T + 9 + (q % 2) * 11); }
+      c.strokeStyle = "rgba(194,124,34,.5)"; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(X(m), T); c.lineTo(X(m), T + ph); c.stroke(); c.setLineDash([]);
+      if (o.markLabels) { c.fillStyle = "#535b66"; c.textAlign = "left"; c.fillText(o.markLabels[q], X(m) + 3, T + 9 + (q % 2) * 11); }
     });
     c.save(); c.beginPath(); c.rect(L, T, pw, ph); c.clip();
     series.forEach(s => {
@@ -445,7 +445,7 @@
     if (!db && spitze > 0)
       for (let j = 6; j < n - 6 && maxima.length < 9; j++)
         if (y[j] > y[j - 1] && y[j] >= y[j + 1] && y[j] > 0.15) maxima.push(j);
-    chart($("#ch-schirm"), [{ x, y, color: "#ffd166" }], {
+    chart($("#ch-schirm"), [{ x, y, color: "#c27c22" }], {
       xlabel: "j", xmin: 0, xmax: n - 1, ymin: db ? -52 : 0, ymax: db ? 3 : 1.12,
       marks: maxima, markLabels: maxima.map(String), yfmt: db ? v => `${Math.round(v)} dB` : undefined });
   }
@@ -480,14 +480,14 @@
   function drawEnergy() {
     const log = $("#en-scale").value === "log";
     const x = S.energy.t.map(t => t * 1e9), y = log ? S.energy.w.map(w => Math.log10(Math.max(w, 1e-40))) : S.energy.w;
-    chart($("#ch-energy"), [{ x, y, color: "#4cd38f" }], { xlabel: "t / ns", zero: !log, yfmt: log ? v => "1e" + Math.round(v) : undefined });
+    chart($("#ch-energy"), [{ x, y, color: "#2c6b3f" }], { xlabel: "t / ns", zero: !log, yfmt: log ? v => "1e" + Math.round(v) : undefined });
   }
   function drawSpectrum() {
     const db = $("#spec-scale").value === "db";
     const f0 = S.scene.quellen.length ? Math.max(...S.scene.quellen.map(q => q.f0)) : 15e9, fmax = 3 * f0 / 1e9;
     let gmax = 0; S.spectra.forEach(s => s && s.mag.forEach(v => { gmax = Math.max(gmax, v); }));
     const series = S.spectra.map((s, k) => {
-      if (!s) return { x: [], y: [], color: "#fff" };
+      if (!s) return { x: [], y: [], color: "#14191f" };
       const x = [], y = [];
       for (let q = 0; q < s.f.length; q++) { const g = s.f[q] / 1e9; if (g > fmax) break; x.push(g); y.push(db ? 20 * Math.log10(s.mag[q] / (gmax || 1) + 1e-9) : s.mag[q]); }
       return { x, y, color: PROBE_COLORS[k % PROBE_COLORS.length] };
@@ -588,7 +588,7 @@
     const lq = $("#list-quellen"); lq.innerHTML = "";
     if (!g().quellen.length) lq.innerHTML = `<div class="st-empty">Keine Quelle. Füge unten eine hinzu.</div>`;
     g().quellen.forEach((q, k) => item(lq, "quellen", k, {
-      color: "#ffc36b", off: !q.aktiv,
+      color: "#c27c22", off: !q.aktiv,
       title: (q.typ === "ebene" ? "Ebene Welle" : "Punktquelle"),
       sub: `${ARTEN.find(a => a[0] === q.art)[1].split(" (")[0]} · ${de(q.f0 / 1e9, 2)} GHz · ` + (q.typ === "ebene" ? `i = ${q.i}, ${de(q.theta, 1)}°` : `(${q.i}, ${q.j})`),
       onDelete: () => { g().quellen.splice(k, 1); rebuild(); },
@@ -616,7 +616,7 @@
     const lo = $("#list-objekte"); lo.innerHTML = "";
     if (!g().objekte.length) lo.innerHTML = `<div class="st-empty">Keine Objekte. Zeichne eines ins Feld.</div>`;
     g().objekte.forEach((o, k) => item(lo, "objekte", k, {
-      color: o.art === "pec" ? "#8a93a6" : "#33d9b2", off: !o.aktiv,
+      color: o.art === "pec" ? "#535b66" : "#123c73", off: !o.aktiv,
       title: `${o.form === "ellipse" ? "Ellipse" : "Rechteck"} · ${o.art === "pec" ? "PEC" : "εr = " + de(o.eps_r, 2)}`,
       sub: `i ${o.i0}…${o.i1}  j ${o.j0}…${o.j1}` + (o.art !== "pec" && o.sigma ? ` · σ = ${o.sigma}` : ""),
       onDelete: () => { g().objekte.splice(k, 1); S.open.objekte.clear(); rebuild(); },
@@ -677,7 +677,7 @@
     const f = $("#form-anzeige"); f.innerHTML = "";
     const V = S.view, upd = () => { saveView(); S.peak = 0; lut = F.makeLut(V.cmap, 512); fit(); render(); updateStatus(); };
     field(f, { label: "Darstellung", type: "select", full: true, options: MODES.map(m => [m.replace("⟨Ez²⟩", "").trim().replace("Intensität", "Intensität"), m]),
-      get: () => V.mode, set: v => { V.mode = v; if (v.startsWith("Intensit") && !["Inferno", "Magma", "Viridis", "Turbo", "Grau"].includes(V.cmap)) V.cmap = "Inferno"; if (v === "Ez" && ["Inferno", "Magma", "Viridis", "Grau"].includes(V.cmap)) V.cmap = "Nacht"; renderAnzeige(); }, change: upd });
+      get: () => V.mode, set: v => { V.mode = v; if (v.startsWith("Intensit") && !["Marine", "Inferno", "Magma", "Viridis", "Turbo", "Grau"].includes(V.cmap)) V.cmap = "Marine"; if (v === "Ez" && ["Marine", "Inferno", "Magma", "Viridis", "Grau"].includes(V.cmap)) V.cmap = "Philip"; renderAnzeige(); }, change: upd });
     field(f, { label: "Farbskala", type: "select", options: Object.keys(F.CMAP_STOPS).map(k => [k, k]), get: () => V.cmap, set: v => V.cmap = v, change: upd });
     field(f, { label: "Skalierung", type: "select", options: [["auto", "automatisch"], ["fest", "fest"]], get: () => V.scale, set: v => { V.scale = v; renderAnzeige(); }, change: upd });
     if (V.scale === "fest") field(f, { label: "Maximum", get: () => V.vmax, set: v => V.vmax = v, change: upd, full: true });

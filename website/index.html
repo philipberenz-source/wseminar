@@ -5,20 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Die FDTD-Methode – W-Seminar Physik</title>
   <meta name="description" content="Die FDTD-Methode zur numerischen Lösung der Maxwell-Gleichungen – kurz erklärt, interaktiv, mit FDTD Studio im Browser. W-Seminar Physik von Philip Berenz.">
-  <meta name="theme-color" content="#06080c">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%2339c2ff'/%3E%3Cstop offset='1' stop-color='%23ff7a3d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Crect x='6' y='6' width='20' height='20' rx='4' fill='%2306080c'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ff7a3d'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='4' fill='%23123c73'/%3E%3Ctext x='16' y='25' text-anchor='middle' font-family='Arial' font-size='15' font-weight='600' fill='%23123c73'%3EF%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="assets/css/style.css?v=2">
+  <link rel="stylesheet" href="assets/css/style.css?v=3">
 </head>
 <body>
 
 <!-- ================================================================ NAV -->
 <header class="nav" id="nav">
   <div class="wrap">
-    <a class="brand" href="#top"><span class="brand-mark"></span>FDTD</a>
+    <a class="brand" href="#top">FDTD</a>
     <nav class="nav-links">
       <a href="#maxwell">Maxwell</a>
       <a href="#idee">Differenzen</a>
@@ -77,7 +77,7 @@
           \end{aligned}</div>
           <div class="cap">Faraday, Ampère-Maxwell und die beiden Divergenzgleichungen, mit linearen, isotropen Materialien (ε = ε<sub>0</sub>ε<sub>r</sub>, μ = μ<sub>0</sub>μ<sub>r</sub>).</div>
         </div>
-        <p class="muted" style="font-size:16.5px;margin-top:26px">Kombiniert man die beiden Rotationsgleichungen, erhält man im quellfreien, verlustlosen Raum die Wellengleichung. Eine ihrer Lösungen ist die <b style="color:var(--text)">ebene Welle</b>, deren E- und H-Feld senkrecht zueinander und zur Ausbreitungsrichtung stehen:</p>
+        <p class="muted" style="font-size:16.5px;margin-top:26px">Kombiniert man die beiden Rotationsgleichungen, erhält man im quellfreien, verlustlosen Raum die Wellengleichung. Eine ihrer Lösungen ist die <b style="color:var(--ink)">ebene Welle</b>, deren E- und H-Feld senkrecht zueinander und zur Ausbreitungsrichtung stehen:</p>
         <div class="formula" style="margin:14px 0 0">
           <div class="tex" data-display>\nabla^2\vec E = \mu\varepsilon\,\frac{\partial^2\vec E}{\partial t^2}, \qquad v = \frac{1}{\sqrt{\mu\varepsilon}} = \frac{c}{n}, \qquad \frac{|\vec E|}{|\vec H|} = \eta = \frac{\eta_0}{n}</div>
         </div>
@@ -94,8 +94,8 @@
           <div class="ctrl"><label for="w-f">f</label><input type="range" id="w-f" min="5" max="25" step="0.5" value="10"><output id="w-f-out">10 GHz</output></div>
           <div class="ctrl"><label for="w-eps">ε<sub>r,2</sub></label><input type="range" id="w-eps" min="1" max="9" step="0.05" value="4"><output id="w-eps-out">4,00</output></div>
           <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:6px 0 4px">
-            <label class="chk"><input type="checkbox" id="w-e" checked> <span style="color:var(--warm)">E-Feld</span></label>
-            <label class="chk"><input type="checkbox" id="w-h" checked> <span style="color:var(--cool)">H-Feld (η<sub>0</sub>H)</span></label>
+            <label class="chk"><input type="checkbox" id="w-e" checked> <span style="color:var(--ez-text)">E-Feld</span></label>
+            <label class="chk"><input type="checkbox" id="w-h" checked> <span style="color:var(--hx)">H-Feld (η<sub>0</sub>H)</span></label>
             <label class="chk"><input type="checkbox" id="w-sep"> Anteile getrennt</label>
           </div>
           <dl class="kv">
@@ -117,14 +117,14 @@
     <div>
       <div class="kicker"><span class="n">02</span> Der TM<sub>z</sub>-Fall</div>
       <h2>Reduktion <em>auf zwei Dimensionen</em></h2>
-            <p class="muted" style="font-size:17px">Ist die Anordnung in z-Richtung unveränderlich (∂/∂z = 0), zerfallen die Gleichungen in zwei unabhängige Fälle. Im <b style="color:var(--text)">TM<sub>z</sub>-Fall</b> bleiben nur noch <span style="color:var(--warm)">E<sub>z</sub></span>, <span style="color:var(--cool)">H<sub>x</sub></span> und <span style="color:var(--violet)">H<sub>y</sub></span> übrig. Mit diesen drei Feldern rechnet der Kern. Der zweite Fall (TE<sub>z</sub>) ist dazu dual und wird in der Arbeit nicht betrachtet.</p>
+            <p class="muted" style="font-size:17px">Ist die Anordnung in z-Richtung unveränderlich (∂/∂z = 0), zerfallen die Gleichungen in zwei unabhängige Fälle. Im <b style="color:var(--ink)">TM<sub>z</sub>-Fall</b> bleiben nur noch <span style="color:var(--ez-text)">E<sub>z</sub></span>, <span style="color:var(--hx)">H<sub>x</sub></span> und <span style="color:var(--hy-text)">H<sub>y</sub></span> übrig. Mit diesen drei Feldern rechnet der Kern. Der zweite Fall (TE<sub>z</sub>) ist dazu dual und wird in der Arbeit nicht betrachtet.</p>
     </div>
     <div>
       <div class="formula" style="margin:0">
         <div class="tex" data-display>\begin{aligned}
-          \frac{\partial {\color{#39c2ff}H_x}}{\partial t} &= -\frac{1}{\mu}\,\frac{\partial {\color{#ff7a3d}E_z}}{\partial y}\\[2pt]
-          \frac{\partial {\color{#a58bff}H_y}}{\partial t} &= \phantom{-}\frac{1}{\mu}\,\frac{\partial {\color{#ff7a3d}E_z}}{\partial x}\\[2pt]
-          \varepsilon\,\frac{\partial {\color{#ff7a3d}E_z}}{\partial t} &= \frac{\partial {\color{#a58bff}H_y}}{\partial x}-\frac{\partial {\color{#39c2ff}H_x}}{\partial y}-\sigma E_z - J_z
+          \frac{\partial {\color{#123c73}H_x}}{\partial t} &= -\frac{1}{\mu}\,\frac{\partial {\color{#8a5300}E_z}}{\partial y}\\[2pt]
+          \frac{\partial {\color{#3f6fa8}H_y}}{\partial t} &= \phantom{-}\frac{1}{\mu}\,\frac{\partial {\color{#8a5300}E_z}}{\partial x}\\[2pt]
+          \varepsilon\,\frac{\partial {\color{#8a5300}E_z}}{\partial t} &= \frac{\partial {\color{#3f6fa8}H_y}}{\partial x}-\frac{\partial {\color{#123c73}H_x}}{\partial y}-\sigma E_z - J_z
         \end{aligned}</div>
         <div class="cap">Die TM<sub>z</sub>-Gleichungen. Genau diese drei Gleichungen werden im Kern diskretisiert.</div>
       </div>
@@ -176,7 +176,7 @@
     </div>
     <div class="demo">
       <div class="demo-bar">Yee-Gitter, TM<sub>z</sub>-Fall<span class="sp"></span>
-        <div class="legend"><span><i style="background:var(--warm)"></i>E<sub>z</sub></span><span><i style="background:var(--cool)"></i>H<sub>x</sub></span><span><i style="background:var(--violet)"></i>H<sub>y</sub></span></div>
+        <div class="legend"><span><i style="background:var(--ez-text)"></i>E<sub>z</sub></span><span><i style="background:var(--hx)"></i>H<sub>x</sub></span><span><i style="background:var(--hy)"></i>H<sub>y</sub></span></div>
       </div>
       <div class="yee-wrap">
         <svg class="yee-svg" id="yee-svg" viewBox="0 0 560 420" role="img" aria-label="Interaktives Yee-Gitter"></svg>
@@ -201,7 +201,7 @@
     <div class="grid-2" style="align-items:start">
       <div>
         <div class="demo leap">
-        <div class="demo-bar">Zeitachse<span class="sp"></span><span id="leap-label" class="mono" style="color:var(--text)">n = 0</span></div>
+        <div class="demo-bar">Zeitachse<span class="sp"></span><span id="leap-label" class="mono" style="color:var(--ink)">n = 0</span></div>
         <svg id="leap" viewBox="0 0 560 190"></svg>
       </div>
         <div class="formula" style="margin-top:18px">
@@ -242,7 +242,7 @@
     <div>
       <div class="kicker"><span class="n">06</span> Stabilität</div>
       <h2>Die <em>CFL-Bedingung</em></h2>
-      <p class="muted" style="font-size:17px">Das explizite Verfahren ist nur stabil, wenn der Zeitschritt klein genug gegenüber der Zellweite ist. Die <b style="color:var(--text)">Courant-Friedrichs-Lewy-Bedingung</b> lautet für das zweidimensionale Gitter:</p>
+      <p class="muted" style="font-size:17px">Das explizite Verfahren ist nur stabil, wenn der Zeitschritt klein genug gegenüber der Zellweite ist. Die <b style="color:var(--ink)">Courant-Friedrichs-Lewy-Bedingung</b> lautet für das zweidimensionale Gitter:</p>
       <div class="formula" style="margin:18px 0 22px"><div class="tex" data-display>S \;=\; \frac{c\,\Delta t\,\sqrt{2}}{\Delta} \;\le\; 1</div></div>
       <p class="muted" style="font-size:17px">Die Demo zeigt einen verlustfreien, von PEC-Wänden umschlossenen Hohlraum. Für S ≤ 1 bleibt die Feldenergie nach dem Abklingen der Quelle konstant. Für S &gt; 1 wächst die Mode höchster Ortsfrequenz aus dem Rundungsrauschen exponentiell an.</p>
     </div>
@@ -295,7 +295,7 @@
     <div class="sec-head">
       <div class="kicker"><span class="n">08</span> Randbedingungen</div>
       <h2>Absorbierende <em>Randschicht (PML)</em></h2>
-      <p>Das Rechengebiet ist endlich. Ein ideal leitender Rand (PEC) reflektiert einfallende Wellen vollständig. Eine <b style="color:var(--text)">Perfectly Matched Layer</b> ist eine künstliche, verlustbehaftete Randschicht, die auslaufende Wellen nahezu reflexionsfrei dämpft. Damit lässt sich ein unbegrenzter Raum nachbilden.</p>
+      <p>Das Rechengebiet ist endlich. Ein ideal leitender Rand (PEC) reflektiert einfallende Wellen vollständig. Eine <b style="color:var(--ink)">Perfectly Matched Layer</b> ist eine künstliche, verlustbehaftete Randschicht, die auslaufende Wellen nahezu reflexionsfrei dämpft. Damit lässt sich ein unbegrenzter Raum nachbilden.</p>
     </div>
     <div class="grid-2" style="align-items:stretch">
       <div class="demo">
@@ -428,7 +428,7 @@
 <div class="lightbox" id="lightbox"><img alt=""></div>
 
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script src="assets/js/fdtd.js?v=2"></script>
-<script src="assets/js/main.js?v=2"></script>
+<script src="assets/js/fdtd.js?v=3"></script>
+<script src="assets/js/main.js?v=3"></script>
 </body>
 </html>
